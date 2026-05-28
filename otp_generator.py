@@ -18,6 +18,11 @@ from email.mime.text import MIMEText
 # like sender , receiver , subject and content
 from email.mime.multipart import MIMEMultipart
 
+#used to create UI
+from tkinter import *
+from tkinter import messagebox
+
+
 
 
 
@@ -123,32 +128,78 @@ print("OTP is valid for 3 minutes")
 
 
 # =========================
-# VERIFY OTP
+# OTP VERIFICATION
 # =========================
 
-# User enters OTP
-user_otp = input("Enter received OTP: ")
+def verify_otp():
 
-# Current system time
-current_time = time.time()
+    #Get OTP from UI Entry Box
+    user_otp = otp_entry.get()
+
+    #current time
+    current_time = time.time()
+
+    #calculate time difference to check expiry
+    time_diff = current_time - created_time
+
+    #otp expiry time in seconds
+    expiry_seconds = 180
+
+    #check whether OTP is expired or not
+    if time_diff > expiry_seconds:
+        messagebox.showerror("Error", "OTP has expired. Please generate a new OTP.")
+       
+    else    :   
+
+        # verify entered OTP
+        if user_otp == otp:
+
+            messagebox.showinfo(
+                "Success",
+                "OTP Verified Successfully ✅"
+            )
+
+        else:
+
+            messagebox.showerror(
+                "Failed",
+                "Invalid OTP ❌"
+            )
 
 
-# =========================
-# VALIDATION LOGIC
-# =========================
+#===========================================
+# Creating UI Window
+#===========================================
 
-# Check whether OTP expired or not
-if current_time - created_time <= expiry_seconds:
+root = Tk()
+root.title("OTP Verification System")
+root.geometry("400x200")
+root.resizable(False, False)
 
-    # Verify OTP
-    if user_otp == otp:
 
-        print("OTP Verified Successfully")
 
-    else:
 
-        print("Invalid OTP")
+#===========================================
+# OTP Label
+#===========================================
+otp_label = Label(root, text="Enter OTP:", font=("Arial", 12))
+otp_label.pack(pady=10)
 
-else:
+#===========================================
+# OTP Entry Box
+#===========================================
+otp_entry = Entry(root, font=("Arial", 14), width=30)
+otp_entry.pack(pady=10)
 
-    print("OTP Expired")
+
+
+#===========================================
+# Verify OTP Button
+#===========================================
+verify_button = Button(root, text="Verify OTP", font=("Arial", 12), command=verify_otp)         
+verify_button.pack(pady=10)
+
+#===========================================
+# Run Application
+#===========================================
+root.mainloop()
